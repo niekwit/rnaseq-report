@@ -98,7 +98,14 @@ def test_load_vst(vst_path):
 
 @pytest.mark.parametrize(
     "name,taxon",
-    [("hg38", 9606), ("GRCh38", 9606), ("human", 9606), ("mm39", 10090), ("x", None)],
+    [
+        ("hg38", 9606),
+        ("GRCh38", 9606),
+        ("human", 9606),
+        ("mm39", 10090),
+        ("mm38", 10090),
+        ("x", None),
+    ],
 )
 def test_taxon_ids(name, taxon):
     assert taxon_id_for(name) == taxon

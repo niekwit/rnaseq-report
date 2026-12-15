@@ -1,3 +1,4 @@
+import os
 import base64
 import gzip
 import json
@@ -113,3 +114,41 @@ def test_load_terms_maps_preferred_names(tmp_path):
     ).to_csv(enrichment, index=False)
     terms = string_panel.load_terms(str(enrichment), {"PSME3IP1": ["FAM192A"]})
     assert terms[0]["genes"] == ["FAM192A", "TP53"]
+
+
+def test_load_meta_warns_about_missing_files(tmp_path, string_meta, caplog):
+    import shutil
+
+    src = os.path.dirname(string_meta)
+    dst = tmp_path / "up"
+    shutil.copytree(src, dst)
+    with caplog.at_level("WARNING"):
+        string_panel.load_meta(str(dst / "meta.json"))
+    assert caplog.records == []  # complete output: no warning
+
+    (dst / "network.svg").unlink()
+    (dst / "enrichment.csv").write_text("")
+    with caplog.at_level("WARNING"):
+        string_panel.load_meta(str(dst / "meta.json"))
+    messages = " ".join(r.getMessage() for r in caplog.records)
+    assert "network.svg is missing or empty" in messages
+    assert "enrichment.csv is missing or empty" in messages
+    assert "id_mapping.csv" not in messages
+
+
+def test_load_meta_quiet_without_genes(tmp_path, star_csvs):
+    # an empty query writes empty files on purpose: no warning
+    from rnaseq_report import string_db
+
+    string_db.run(star_csvs[0], "up", "hg38", 1e-300, 50, str(tmp_path))
+    import logging
+
+    records = []
+    handler = logging.Handler()
+    handler.emit = records.append
+    logging.getLogger().addHandler(handler)
+    try:
+        string_panel.load_meta(str(tmp_path / "meta.json"))
+    finally:
+        logging.getLogger().removeHandler(handler)
+    assert [r for r in records if r.levelno >= logging.WARNING] == []

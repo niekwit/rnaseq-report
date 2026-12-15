@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.2.1
+
+- `build` warns when a STRING-db `meta.json` reports genes but its `enrichment.csv`,
+  `id_mapping.csv` or `network.svg` is missing or empty; the report would otherwise
+  show no terms or network without saying why.
+- `--species mm38` (rna-seq-star-deseq2's name for GRCm38) maps to mouse.
+
 ## v0.2.0
 
 - `--mapping-rates CSV`: bar chart of the mapping rate per sample in the Samples tab.

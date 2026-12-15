@@ -11,6 +11,7 @@ TAXON_IDS = {
     "mouse": 10090,
     "mus_musculus": 10090,
     "mm10": 10090,
+    "mm38": 10090,  # rna-seq-star-deseq2's name for GRCm38
     "mm39": 10090,
     "grcm38": 10090,
     "grcm39": 10090,

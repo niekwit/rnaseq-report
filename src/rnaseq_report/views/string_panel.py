@@ -43,7 +43,37 @@ def load_meta(meta_path):
     meta["enrichment_path"] = os.path.join(outdir, "enrichment.csv")
     meta["svg_path"] = os.path.join(outdir, "network.svg")
     meta["id_mapping_path"] = os.path.join(outdir, "id_mapping.csv")
+    _check_files(meta, outdir)
     return meta
+
+
+def _missing(path):
+    return not os.path.exists(path) or os.path.getsize(path) == 0
+
+
+def _check_files(meta, outdir):
+    """Warn when meta.json reports results whose files are missing or empty.
+
+    The readers treat a missing file as "no data", which is right for a
+    query without genes but would otherwise hide lost output: the report
+    would show no network or no terms without saying why.
+    """
+    n_genes = meta.get("n_genes") or 0
+    n_network = meta.get("n_network_genes") or 0
+    expected = []
+    if n_genes:
+        expected += [("enrichment_path", "enriched terms"), ("id_mapping_path", "")]
+    if n_network:
+        expected.append(("svg_path", "network"))
+    for key, shown in expected:
+        if _missing(meta[key]):
+            logging.warning(
+                f"STRING-db output in {outdir}: meta.json reports {n_genes} genes "
+                f"but {os.path.basename(meta[key])} is missing or empty, so the "
+                f"report shows no {shown or 'gene mapping'} for "
+                f"{meta.get('comparison')} ({meta.get('direction')}). Re-run "
+                "`rnaseq-report string-db` for it."
+            )
 
 
 def load_id_mapping(path):

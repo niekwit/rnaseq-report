@@ -46,7 +46,7 @@ only the gene information popup in the STRING-db tabs fetches from the internet.
 ## Installation
 
 ```bash
-pip install git+https://github.com/niekwit/rnaseq-report.git@v0.2.0
+pip install git+https://github.com/niekwit/rnaseq-report.git@v0.2.1
 ```
 
 In a workflow, a conda env file does this:
@@ -65,7 +65,7 @@ dependencies:
   - git
   - pip
   - pip:
-      - git+https://github.com/niekwit/rnaseq-report.git@v0.2.0
+      - git+https://github.com/niekwit/rnaseq-report.git@v0.2.1
 ```
 
 ## Usage
