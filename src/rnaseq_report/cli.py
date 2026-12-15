@@ -76,6 +76,12 @@ def _build_parser():
         metavar="META_JSON",
         help="meta.json files written by `rnaseq-report string-db`",
     )
+    b.add_argument(
+        "--mapping-rates",
+        metavar="CSV",
+        help="the workflow's mapping_rates.csv (columns sample, mapping_rate in %%), "
+        "plotted in the Samples tab",
+    )
     b.add_argument("--species", help="human, mouse or a genome build (hg38, mm39...)")
     b.add_argument("--fdr", type=float, default=0.05, help="padj cut-off")
     b.add_argument("--lfc", type=float, default=0.0, help="|log2FC| cut-off")
@@ -151,6 +157,7 @@ def main(argv=None):
             fdr=args.fdr,
             lfc=args.lfc,
             title=args.title,
+            mapping_rates=args.mapping_rates,
         )
         report.build(spec, args.output)
     elif args.command == "string-db":

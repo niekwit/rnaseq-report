@@ -40,6 +40,11 @@ def string_meta():
 
 
 @pytest.fixture
+def mapping_rates_csv():
+    return fixture("mapping_rates.csv")
+
+
+@pytest.fixture
 def viral_csvs():
     return [fixture("star_deseq2_viral", f"{t}_vs_WT.csv") for t in ("KO", "OE")]
 

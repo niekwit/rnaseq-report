@@ -6,7 +6,14 @@ from collections import Counter
 from dataclasses import dataclass, field
 
 from .html.render import render
-from .io import column_values, load_results, load_vst, read_samples, subset
+from .io import (
+    column_values,
+    load_mapping_rates,
+    load_results,
+    load_vst,
+    read_samples,
+    subset,
+)
 from .species import taxon_id_for
 from .views import deseq2, samples as samples_views, string_panel
 
@@ -43,6 +50,7 @@ class ReportInput:
     fdr: float = 0.05
     lfc: float = 0.0
     title: str = "RNA-seq results"
+    mapping_rates: str = None
 
 
 def _looks_like_genes(ids):
@@ -184,6 +192,11 @@ def build(spec, output):
         samples_data.append({"id": vs.id, "label": vs.label, **view})
         logging.info(f"Added sample QC for {vs.label} ({view['n_rows']} rows)")
 
+    mapping = None
+    if spec.mapping_rates:
+        mapping = load_mapping_rates(spec.mapping_rates, sheet)
+        logging.info(f"Added mapping rates of {len(mapping['samples'])} samples")
+
     page = render(
         spec.title,
         {
@@ -192,6 +205,7 @@ def build(spec, output):
             "lfc": spec.lfc,
             "sets": sets,
             "samples": samples_data,
+            "mapping_rates": mapping,
         },
         payloads,
     )

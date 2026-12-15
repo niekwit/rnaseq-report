@@ -732,6 +732,36 @@ function buildEntry(set, comp, root, data) {
 
 /* ── Sample QC (PCA and sample distances from the VST matrix) ──────────── */
 function buildSamples(panel) {
+  // Mapping rates: one bar per sample, in sample-sheet order, coloured by
+  // condition with the same colours as the PCA.
+  const mr = REPORT.mapping_rates;
+  let drawMapping = () => {};
+  if (mr) {
+    const mapDiv = el("div");
+    panel.append(el("div", { class: "samples-grid" }, [mapDiv]));
+    drawMapping = () => {
+      const conditions = uniqueInOrder(mr.conditions);
+      const traces = conditions.map((cond, j) => {
+        const ks = mr.conditions.map((c, k) => (c === cond ? k : -1)).filter(k => k >= 0);
+        return {
+          type: "bar", name: cond, x: ks.map(k => mr.samples[k]), y: ks.map(k => mr.rates[k]),
+          marker: { color: COLORS[j % COLORS.length], line: { width: 0.5, color: "black" } },
+          text: ks.map(k => (mr.rates[k] === null ? "" : mr.rates[k].toFixed(1))), textposition: "outside",
+          hovertemplate: "%{x}<br>" + escapeHtml(cond) + ": %{y:.1f}%<extra></extra>",
+        };
+      });
+      const width = Math.max(500, 160 + 60 * mr.samples.length);
+      Plotly.react(mapDiv, traces, {
+        template: "plotly_white", height: 420,
+        title: { text: "Mapping rates", x: 0.5, font: { size: 14 } },
+        xaxis: { type: "category", categoryorder: "array", categoryarray: mr.samples, tickangle: -45, automargin: true },
+        yaxis: { title: { text: "mapping rate (%)" }, range: [0, 105] },
+        legend: { title: { text: "condition" } }, bargap: 0.25,
+      }, plotConfig("mapping_rates", 420, width));
+    };
+  }
+  if (!REPORT.samples.length) return { draw: drawMapping };
+
   const bar = el("div", { class: "samples-bar" });
   const dataSelect = el("select");
   REPORT.samples.forEach((s, k) => dataSelect.appendChild(el("option", { value: k, text: s.label })));
@@ -800,7 +830,7 @@ function buildSamples(panel) {
   pcx.addEventListener("change", draw);
   pcy.addEventListener("change", draw);
   fillPcs(REPORT.samples[0]);
-  return { draw };
+  return { draw: () => { drawMapping(); draw(); } };
 }
 
 /* ── Top-level navigation ──────────────────────────────────────────────── */
@@ -833,7 +863,7 @@ REPORT.sets.forEach(set => {
   tools.push(tool);
 });
 
-if (REPORT.samples.length) {
+if (REPORT.samples.length || REPORT.mapping_rates) {
   const panel = el("section", { class: "tool-panel" });
   panelsEl.appendChild(panel);
   tools.push({ id: "samples", label: "Samples", panel });

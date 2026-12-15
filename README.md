@@ -29,7 +29,10 @@ each with a comparison selector and these sub-tabs:
   top genes, and the enriched terms beside the plots, where checking a term highlights
   its genes.
 
-A **Samples** tab (when a VST matrix is given) shows:
+A **Samples** tab (when a VST matrix or mapping rates are given) shows:
+
+- The mapping rate of each sample, from the workflow's `mapping_rates.csv`, as bars
+  coloured by condition.
 
 - PCA on the 500 most variable rows of the variance-stabilised matrix, centred and not
   scaled, as `DESeq2::plotPCA` does. Any pair of PC1-PC4, coloured by condition and
@@ -43,7 +46,7 @@ only the gene information popup in the STRING-db tabs fetches from the internet.
 ## Installation
 
 ```bash
-pip install git+https://github.com/niekwit/rnaseq-report.git@v0.1.0
+pip install git+https://github.com/niekwit/rnaseq-report.git@v0.2.0
 ```
 
 In a workflow, a conda env file does this:
@@ -62,7 +65,7 @@ dependencies:
   - git
   - pip
   - pip:
-      - git+https://github.com/niekwit/rnaseq-report.git@v0.1.0
+      - git+https://github.com/niekwit/rnaseq-report.git@v0.2.0
 ```
 
 ## Usage
@@ -118,6 +121,9 @@ rnaseq-report build \
   "Genes: Human betaherpesvirus 5". When the column has a single value (no viral
   genome), the set stays one tab. The split only changes what is plotted together: padj
   is as DESeq2 computed it, across all rows of the CSV.
+- `--mapping-rates CSV` adds the workflow's `results/plots/mapping_rates.csv` (columns
+  `sample` and `mapping_rate`, in %) to the Samples tab. Samples not in `samples.csv`
+  are left out.
 - `--vst ID LABEL PATH` adds a VST matrix to the Samples tab; repeatable. With more than
   one, the tab gets a data selector.
 - `--vst-filter ID REGEX` uses only the rows of VST matrix `ID` whose feature id matches

@@ -214,6 +214,37 @@ def filter_rows(comparison, filters):
     return subset(comparison, mask)
 
 
+def load_mapping_rates(path, samples):
+    """Read a workflow's ``results/plots/mapping_rates.csv`` (columns
+    ``sample`` and ``mapping_rate``, in percent).
+
+    Returns samples in sample-sheet order with their condition and rate.
+    Samples missing from the sheet are left out with a warning.
+    """
+    df = pd.read_csv(path)
+    missing = [c for c in ("sample", "mapping_rate") if c not in df.columns]
+    if missing:
+        raise ValueError(f"{path} lacks columns: {', '.join(missing)}")
+    rates = dict(
+        zip(
+            df["sample"].astype(str).str.strip(),
+            pd.to_numeric(df["mapping_rate"], errors="coerce"),
+        )
+    )
+    extra = sorted(set(rates) - set(samples.samples))
+    if extra:
+        logging.warning(f"{path}: samples not in the sample sheet: {', '.join(extra)}")
+    keep = [s for s in samples.samples if s in rates]
+    if not keep:
+        raise ValueError(f"{path} has no samples from the sample sheet")
+    return {
+        "samples": keep,
+        "conditions": [samples.condition[s] for s in keep],
+        "batches": [samples.batch[s] for s in keep],
+        "rates": [None if pd.isna(rates[s]) else float(rates[s]) for s in keep],
+    }
+
+
 def load_vst(path):
     """Load a VST matrix written by the workflows: first column the feature
     id, one column per sample. Returns a DataFrame indexed by id."""

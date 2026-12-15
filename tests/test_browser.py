@@ -45,6 +45,7 @@ def report_path(tmp_path_factory, request):
          "--vst", "all", "All features", viral_vst,
          "--vst", "host", "Host genes", viral_vst,
          "--vst-filter", "host", "^ENS",
+         "--mapping-rates", fixture("mapping_rates.csv"),
          "--string", fixture("stringdb", "genes", "KO_vs_WT", "up", "meta.json"),
          "--output", str(out)]
     )  # fmt: skip
@@ -83,7 +84,8 @@ def test_report_in_browser(report_path):
                 page.wait_for_selector(
                     ".tool-panel.active .samples-grid .js-plotly-plot"
                 )
-                assert panel.locator(".samples-grid .js-plotly-plot").count() == 2
+                # mapping rates, PCA and sample distances
+                assert panel.locator(".samples-grid .js-plotly-plot").count() == 3
                 data = panel.locator(".samples-bar select").first
                 assert data.locator("option").all_inner_texts() == [
                     "All features",
@@ -146,4 +148,34 @@ def test_report_in_browser(report_path):
         page.click("#clear-btn")
         browser.close()
 
+    assert errors == []
+
+
+def test_samples_tab_with_mapping_rates_only(tmp_path):
+    from conftest import fixture
+
+    out = tmp_path / "report.html"
+    star = [fixture("star_deseq2", f"{t}_vs_WT.csv") for t in ("KO", "OE")]
+    main(
+        ["build", "--samples", fixture("samples.csv"),
+         "--results", "genes", "Genes", *star,
+         "--mapping-rates", fixture("mapping_rates.csv"), "--output", str(out)]
+    )  # fmt: skip
+    errors = []
+    with playwright_api.sync_playwright() as p:
+        browser = _launch(p)
+        page = browser.new_page()
+        page.on("pageerror", lambda e: errors.append(str(e)))
+        page.goto(out.as_uri())
+        page.wait_for_function("window.__rnaseqReportReady === true")
+        page.locator("#tool-tabs .tool-tab", has_text="Samples").click()
+        plot = page.locator(".tool-panel.active .js-plotly-plot")
+        plot.wait_for()
+        assert plot.count() == 1
+        bars = page.evaluate(
+            "() => document.querySelector('.tool-panel.active .js-plotly-plot')"
+            ".data.map(t => t.x.length)"
+        )
+        assert bars == [3, 3, 3]  # WT, KO, OE; "Undetermined" is not in the sheet
+        browser.close()
     assert errors == []

@@ -225,6 +225,16 @@ def string_outputs():
         json.dump(meta, fh, indent=2)
 
 
+def mapping_rates():
+    """mapping_rates.csv as the workflows' mapping_rates.R writes it, with
+    one sample that is not in the sample sheet."""
+    samples = [s for group in SAMPLES.values() for s in group]
+    rates = [91.2, 90.4, 92.8, 88.1, 89.7, 87.3, 93.5, 92.1, 61.5]
+    pd.DataFrame(
+        {"sample": samples + ["Undetermined"], "mapping_rate": rates + [12.0]}
+    ).to_csv(os.path.join(OUT, "mapping_rates.csv"), index=False)
+
+
 VIRUS = "Human betaherpesvirus 5"
 VIRAL_GENES = ["RL1", "UL54", "UL83", "UL122", "UL123", "US28", "UL97", "UL44"]
 
@@ -292,3 +302,4 @@ if __name__ == "__main__":
     vst()
     string_outputs()
     star_deseq2_viral()
+    mapping_rates()

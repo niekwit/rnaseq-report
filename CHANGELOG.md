@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.2.0
+
+- `--mapping-rates CSV`: bar chart of the mapping rate per sample in the Samples tab.
+
 ## v0.1.0
 
 First release.

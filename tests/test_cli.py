@@ -183,3 +183,14 @@ def test_string_db_filter_option(tmp_path, viral_csvs):
             ["string-db", "--results", viral_csvs[0], "--direction", "up",
              "--species", "hg38", "--filter", "class", "--outdir", str(tmp_path)]
         )  # fmt: skip
+
+
+def test_mapping_rates_without_vst(tmp_path, samples_csv, star_csvs, mapping_rates_csv):
+    out = tmp_path / "report.html"
+    main(
+        ["build", "--samples", samples_csv, "--results", "genes", "Genes", *star_csvs,
+         "--mapping-rates", mapping_rates_csv, "--output", str(out)]
+    )  # fmt: skip
+    data = report_data(out.read_text(encoding="utf-8"))
+    assert data["samples"] == []
+    assert len(data["mapping_rates"]["samples"]) == 9

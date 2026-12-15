@@ -128,3 +128,22 @@ def test_filter_rows(viral_csvs, samples_csv):
     assert viral.counts.index.tolist() == list(range(8))
     with pytest.raises(ValueError, match="no column"):
         filter_rows(comp, [("nope", "x")])
+
+
+def test_load_mapping_rates(mapping_rates_csv, samples_csv):
+    from rnaseq_report.io import load_mapping_rates
+
+    rates = load_mapping_rates(mapping_rates_csv, read_samples(samples_csv))
+    assert rates["samples"][:3] == ["WT_1", "WT_2", "WT_3"]
+    assert "Undetermined" not in rates["samples"]  # not in the sheet
+    assert rates["conditions"][3] == "KO" and rates["rates"][-1] == 61.5
+    assert rates["batches"][:2] == ["1", "2"]
+
+
+def test_load_mapping_rates_needs_columns(tmp_path, samples_csv):
+    from rnaseq_report.io import load_mapping_rates
+
+    bad = tmp_path / "rates.csv"
+    bad.write_text("sample,rate\nWT_1,90\n")
+    with pytest.raises(ValueError, match="mapping_rate"):
+        load_mapping_rates(str(bad), read_samples(samples_csv))
