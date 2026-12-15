@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="300">
+<g class="nwlinkwrapper" id="edge.0.1"><path d="M100,100 L300,100" stroke="rgb(31,120,180)"/></g>
+<g class="nwlinkwrapper" id="edge.1.2"><path d="M300,100 L200,220" stroke="rgb(227,26,28)"/></g>
+<g class="nwnodecontainer" id="node.0" data-safe_div_label="TP53"><circle cx="100" cy="100" r="20" fill="#ff0000"/><circle cx="100" cy="100" r="20" fill='url(#bubble_gradient_0)'/><text x="125" y="100">TP53</text></g>
+<g class="nwnodecontainer" id="node.1" data-safe_div_label="MYC"><circle cx="300" cy="100" r="20" fill="#00ff00"/><text x="325" y="100">MYC</text></g>
+<g class="nwnodecontainer" id="node.2" data-safe_div_label="CDKN1A"><circle cx="200" cy="220" r="20" fill="#0000ff"/><text x="225" y="220">CDKN1A</text></g>
+<g class="nwnodecontainer" id="node.3" data-safe_div_label="MDM2"><circle cx="380" cy="260" r="20" fill="#ffff00"/><text x="405" y="260">MDM2</text></g>
+</svg>

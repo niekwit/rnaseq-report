@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="generator" content="rnaseq-report <!--RR:VERSION-->">
+<title><!--RR:TITLE--></title>
+<style>
+<!--RR:TABULATOR_CSS-->
+</style>
+<style>
+<!--RR:CSS-->
+</style>
+</head>
+<body>
+
+<div id="svg-tooltip"></div>
+<div id="gene-panel-backdrop"></div>
+<div id="gene-panel" role="dialog" aria-modal="true" aria-labelledby="gp-title">
+  <div class="gp-head">
+    <div class="gp-title" id="gp-title"></div>
+    <button type="button" class="gp-close" id="gp-close" aria-label="Close">&times;</button>
+  </div>
+  <div class="gp-body" id="gp-body"></div>
+</div>
+
+<div id="topbar">
+  <h1><!--RR:TITLE--></h1>
+  <input id="search-input" type="text" placeholder="Search gene(s), comma-separated&hellip;" autocomplete="off">
+  <button type="button" class="btn btn-primary" id="search-btn">Search</button>
+  <button type="button" class="btn btn-secondary" id="clear-btn">Clear all</button>
+  <a class="btn btn-link" href="https://github.com/niekwit/rnaseq-report" target="_blank" rel="noopener noreferrer">About</a>
+  <span id="status" aria-live="polite"></span>
+</div>
+<nav id="tool-tabs"></nav>
+<main id="tool-panels"></main>
+<footer id="footer"></footer>
+
+<script type="application/json" id="report-data"><!--RR:DATA--></script>
+<!--RR:PAYLOADS-->
+<script>
+<!--RR:PLOTLY_JS-->
+</script>
+<script>
+<!--RR:TABULATOR_JS-->
+</script>
+<script>
+<!--RR:JS-->
+</script>
+</body>
+</html>

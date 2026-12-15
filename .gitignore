@@ -1,0 +1,15 @@
+# Claude Code config can hold secrets
+.claude/
+.mcp.json
+
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.venv/
+*~
+# reports rendered by tests or by hand
+*.html
+!src/rnaseq_report/html/report.html

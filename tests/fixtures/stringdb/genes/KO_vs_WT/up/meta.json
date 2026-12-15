@@ -1,0 +1,9 @@
+{
+  "set": "genes",
+  "comparison": "KO_vs_WT",
+  "direction": "up",
+  "background": "tested",
+  "n_genes": 25,
+  "n_network_genes": 4,
+  "string_version": "12.0"
+}
