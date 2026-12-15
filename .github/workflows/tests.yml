@@ -18,7 +18,7 @@ jobs:
           python-version: ${{ matrix.python-version }}
       - name: Install
         run: |
-          pip install -e ".[test]" black
+          pip install -e ".[test]" black==24.8.0  # same black as used locally
           playwright install --with-deps chromium
       - name: Formatting
         run: black --check src tests
